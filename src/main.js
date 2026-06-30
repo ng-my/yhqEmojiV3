@@ -1,12 +1,7 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
+import yhqemojiV3 from './index.js'
 import App from './App.vue'
-import VueQuillEditor from 'vue-quill-editor'
-import 'quill/dist/quill.core.css'
-import 'quill/dist/quill.snow.css'
-import 'quill/dist/quill.bubble.css'
-Vue.use(VueQuillEditor)
 
-new Vue({
-  el: '#app',
-  render: h => h(App)
-})
+const app = createApp(App)
+app.use(yhqemojiV3)
+app.mount('#app')

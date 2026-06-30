@@ -1,101 +1,146 @@
-# yhqemojiV3
-> yhqemojiV3
-可在富文本编辑器中选择Emoji表情，类似微信那样，
-可以获取原生html代码和可直接在微信中显示的表情代码，
-也可以将在微信中显示的表情代码代码转换成原生html代码。
+# yhqemojiV3 v4.0.0
+
+> Vue 3 富文本表情选择器插件
+
+可在富文本编辑器中选择 Emoji 表情，类似微信那样：
+- 可以获取原生 HTML 代码和可直接在微信中显示的表情代码
+- 可以将微信表情代码转换成原生 HTML 代码
+- 基于 Quill 1.x 富文本编辑器
+
+---
+
+## 版本说明
+
+| 版本 | Vue 版本 | 构建工具 |
+|------|---------|---------|
+| v4.x | Vue 3 | Vite |
+| v3.x | Vue 2 | Webpack 3 |
+
+---
 
 ## Install
 
-#### NPM
-
-``` bash
+```bash
 npm install yhqemojiV3 --save
-
-## 使用方法
-import yhqemojiV3 from 'yhqemojiV3'
-Vue.use(yhqemojiV3)
-Vue.prototype.$emoji = yhqemojiV3 // 可以在项目中调用内部方法。使用ref也可以
-
-#### 依赖
-"quill": "^1.3.6",
-"vue-quill-editor": "^3.0.6",
-
-#### main.js中
-import yhqemojiV3 from 'yhqemojiV3'
-Vue.use(yhqemojiV3)
-
-加上 Vue.prototype.yhqemojiV3 = yhqemojiV3
-可以全局调用 yhqemojiV3 中的方法
-
-#### html代码中
-<yhqemojiV3 :yhqContent="content" ref="textEdit"></yhqemojiV3>
-
-props: {
-      value: {// 1.2.4版本之后 新增v-model
-        type: [Object, String],
-        default: () => ('')
-      },
-      yhqContent: { // 1.2.4版本之后 不鼓励使用。可以直接使用 v-model
-        type: String,
-        default: () => ("")
-      },
-       yhqOptions: {
-        type: [Object, String],
-        default: () => ("") // 默认为 {placeholder: '请输入内容', modules: { toolbar: ''}}
-      },
-      yhqStyle: {
-        type: [Object, String],
-        required: false,
-        default: () => ("") // 输入框的样式 默认为 {}
-      },
-      yhqFaceStyle: {
-        type: [Object, String],
-        required: false,
-        default: () => ("") // 头像的样式 默认为 {}
-      },
-      yhqFaceListStyle: {
-        type: [Object, String],
-        required: false,
-        default: () => ("") // 头像列表的样式 默认为 {}
-      }
-    }
-
-    1.2.4版本之后可以使用v-model双向绑定。（放弃原来的 yhqContent 传值）
-
-#### Function:
-  1、encoding(content)：可以将富文本中的html代码转化成微信需要的数据格式
-    参数 content（类型String） 为非必填。没有参数会自动获取富文本的内容进行转换。
-    this.$refs.textEdit.encoding();
-
-  2、deCoding(content)：可以将微信的数据格式转化成html代码
-    参数 content（类型String） 为必填。
-    this.yhqemojiV3.yhqemojiV3.methods.deCoding(content)
-
-  3、insertBlot(blot)：//自定义组件 插入静态变量变量标签  【1.2.4版本新增方法】
-    参数 blot（类型obj）
-    {
-        title: "",
-        style: "color: #0f6aff;display: inline-block;",
-        className: "yhq-emoji-blot",
-        type: ""
-    }
-    其中title和type不能为空。
-    this.$refs.textEdit.insertBlot(blot)
-
-    4、blotContentReplace(content)  【1.2.4版本新增方法】
-    // 把content里含有 YhqInlineBlot 的yhqblot标签替换成定义的type字段
-    // content 没传值使用文本框里格式化好的值
-    参数 content 需要格式的内容，内容含有自定义组件。不传值默认使用文本框里格式化好的值
-    this.$refs.textEdit.blotContentReplace(content)
-
-####1.2.4版本之后新增以下内容
-
-    1：可以使用v-model绑定数据。返回的数据是直接格式好的。不用再调用内部方法进行转换
-
-    2：新增方法insertBlot 和 blotContentReplace
-
-    3：新增一个callback 方法quillTip； 返回粘贴图片、对象等错误提示 使用方法：@quillTip="quillTip" argument 为错误提示
 ```
 
+### 依赖
+
+```json
+{
+  "quill": "^1.3.7"
+}
+```
+
+---
+
+## 使用方式
+
+### main.js 中注册
+
+```js
+import { createApp } from 'vue'
+import yhqemojiV3 from 'yhqemojiV3'
+import 'yhqemojiV3/dist/style.css'
+
+const app = createApp(App)
+app.use(yhqemojiV3)
+app.config.globalProperties.$emoji = yhqemojiV3 // 全局调用内部方法
+app.mount('#app')
+```
+
+### Vue 组件中使用
+
+```vue
+<template>
+  <yhqemojiV3
+    v-model="content"
+    ref="textEdit"
+    @quillTip="onQuillTip"
+  />
+</template>
+
+<script setup>
+import { ref } from 'vue'
+
+const content = ref('')
+const textEdit = ref(null)
+
+function onQuillTip(message) {
+  console.log(message)
+}
+</script>
+```
+
+---
+
+## Props
+
+| Prop | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| modelValue | Object/String | `''` | v-model 双向绑定（推荐） |
+| yhqContent | String | `''` | 编辑器内容（不鼓励使用，推荐 v-model） |
+| yhqOptions | Object/String | `{placeholder: '请输入内容', modules: { toolbar: false }}` | Quill 编辑器配置项 |
+| yhqStyle | Object/String | `{ height: '240px' }` | 编辑器容器样式 |
+| yhqFaceStyle | Object/String | `{}` | 表情入口按钮样式 |
+| yhqFaceListStyle | Object/String | `{}` | 表情列表面板样式 |
+
+---
+
+## Events
+
+| Event | 说明 |
+|-------|------|
+| update:modelValue | v-model 更新事件，返回编码后的文本 |
+| quillTip | 粘贴图片/变量等时的错误提示回调 |
+
+---
+
+## Methods（通过 ref 调用）
+
+### `encoding(content?)`
+将富文本 HTML 转换为微信数据格式。
+
+```js
+// 不传参数：自动获取编辑器内容转换
+const result = textEdit.value.encoding()
+
+// 传参数：转换指定内容
+const result = textEdit.value.encoding('<p>你好[微笑]</p>')
+```
+
+### `deCoding(content)`
+将微信数据格式转换为 HTML。
+
+```js
+const html = textEdit.value.deCoding('你好[微笑]')
+// 返回: '<p>你好<img src="..."></p>'
+```
+
+### `insertBlot(blot)`
+插入自定义变量标签。
+
+```js
+textEdit.value.insertBlot({
+  title: '${用户名}',
+  type: 'userName',
+  style: 'color: #0f6aff;display: inline-block;',
+  className: 'yhq-emoji-blot'
+})
+// title 和 type 不能为空
+```
+
+### `blotContentReplace(content?)`
+将内容中的 YhqInlineBlot 标签替换成定义的 type 字段。
+
+```js
+const result = textEdit.value.blotContentReplace()
+// 或传入自定义内容
+const result = textEdit.value.blotContentReplace('<yhqblot ...>...</yhqblot>')
+```
+
+---
+
 ## Author
-[杨宏庆 365398920@qq.com]
+
+杨宏庆 <365398920@qq.com>
