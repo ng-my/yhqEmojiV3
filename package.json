@@ -1,7 +1,7 @@
 {
   "name": "yhqemojiV3",
   "description": "yhqemojiV3 - Vue3 富文本表情选择器插件",
-  "version": "4.0.0",
+  "version": "3.0.0",
   "author": "yhq <yanghongqing@aihujing.com>",
   "license": "MIT",
   "type": "module",
