@@ -365,6 +365,12 @@ onUnmounted(() => {
 watch(() => props.modelValue, (newVal) => {
   if (!quillInstance) return
   if (isUpdatingFromProp) return
+
+  // 将当前编辑器内容编码，与外部传入的值对比
+  // 相同时说明是编辑器自身触发的更新，跳过避免重置光标
+  const currentEncoded = encoding(getEditorContent())
+  if (currentEncoded === newVal) return
+
   isUpdatingFromProp = true
   const decoded = deCoding(newVal || '')
   content.value = decoded
@@ -378,6 +384,12 @@ watch(() => props.modelValue, (newVal) => {
 watch(() => props.yhqContent, (newVal) => {
   if (!quillInstance) return
   if (isUpdatingFromProp) return
+
+  // 将当前编辑器 HTML 与外部传入值对比
+  // 相同时跳过，避免重置光标
+  const currentHtml = getEditorContent()
+  if (currentHtml === newVal) return
+
   isUpdatingFromProp = true
   content.value = newVal || ''
   quillInstance.root.innerHTML = newVal || ''
