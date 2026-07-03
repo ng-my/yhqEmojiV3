@@ -1,4 +1,4 @@
-# yhqemojiV3 v4.0.0
+# yhqemoji-v3 v4.0.0
 
 > Vue 3 富文本表情选择器插件
 
@@ -21,7 +21,7 @@
 ## Install
 
 ```bash
-npm install yhqemojiV3 --save
+npm install yhqemoji-v3 --save
 ```
 
 ### 依赖
@@ -40,12 +40,12 @@ npm install yhqemojiV3 --save
 
 ```js
 import { createApp } from 'vue'
-import yhqemojiV3 from 'yhqemojiV3'
-import 'yhqemojiV3/dist/style.css'
+import yhqemojiV3 from 'yhqemoji-v3'
+import 'yhqemoji-v3/dist/style.css'
 
 const app = createApp(App)
 app.use(yhqemojiV3)
-app.config.globalProperties.$emoji = yhqemojiV3 // 全局调用内部方法
+// app.config.globalProperties.$emoji = yhqemojiV3 
 app.mount('#app')
 ```
 
@@ -53,23 +53,60 @@ app.mount('#app')
 
 ```vue
 <template>
-  <yhqemojiV3
-    v-model="content"
-    ref="textEdit"
-    @quillTip="onQuillTip"
-  />
+  <div class="demo-wrap">
+     <yhqemojiV3
+      ref="editorRef"
+      v-model="content"
+      :yhq-style="{ height: '300px' }"
+      @quillTip="onTip"
+    />
+    <button @click="getContent">获取编码内容</button>
+    <div><label>content</label>{{ content }}</div>
+    <div><label>contentVal</label>{{ contentVal }}</div>
+    <div><label>editor.encoding()：</label>{{ encodingVal }}</div>
+    <div><label>editor.deCodingVal()：</label>{{ deCodingVal }}</div>
+    <div><label>editor.deCodingValue()：</label>{{ deCodingValue }}</div>
+    <div><label>editor.getEditorContent()：</label>{{ editorContentVal }}</div>
+  </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import { deCoding } from 'yhqemoji-v3'
 
 const content = ref('')
-const textEdit = ref(null)
+const editorRef = ref(null)
+const contentVal = ref('')
+const encodingVal = ref('')
+const deCodingVal = ref('')
+const deCodingValue = ref('')
+const editorContentVal = ref('')
 
-function onQuillTip(message) {
-  console.log(message)
+function onTip(msg) {
+  console.log('提示：', msg)
+}
+
+function getContent() {
+  // 方式1：通过 v-model 获取编码后的文本
+  contentVal.value = content.value
+
+  // 方式2：调用 expose 方法
+  const editor = editorRef.value
+  encodingVal.value = editor.encoding()
+  deCodingVal.value = editor.deCoding(encodingVal.value)
+  deCodingValue.value = deCoding(encodingVal.value)
+  editorContentVal.value = editor.getEditorContent()
 }
 </script>
+
+<style scoped lang="scss">
+.demo-wrap{
+  height: 100vh;
+  width: 100%;
+  background: #fff;
+  padding: 15px;
+}
+</style>
 ```
 
 ---
