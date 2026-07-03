@@ -1,4 +1,5 @@
 import yhqemojiV3 from './App.vue'
+import { encoding, deCoding, blotContentReplace } from './utils'
 
 const install = function (app, opts = {}) {
   app.component(yhqemojiV3.name || 'yhqemojiV3', yhqemojiV3)
@@ -14,5 +15,5 @@ const plugin = {
   yhqemojiV3
 }
 
-export { yhqemojiV3 }
+export { yhqemojiV3, encoding, deCoding, blotContentReplace }
 export default plugin

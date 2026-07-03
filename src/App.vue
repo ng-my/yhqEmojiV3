@@ -20,6 +20,7 @@
 import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import Quill from 'quill'
 import myData from './data'
+import { encoding, deCoding, blotContentReplace } from './utils'
 import 'quill/dist/quill.snow.css'
 
 // ===================== Props =====================
@@ -142,99 +143,13 @@ function addFace(item, indexNo) {
   faceFlag.value = false
 }
 
-/** 编码：将 HTML 中的表情图片转换为文本代码（如 [微笑]） */
-function encoding(contentVal) {
+/** 编码：将 HTML 中的表情图片转换为文本代码（如 [微笑]）
+ *  不传参数时自动从编辑器获取内容 */
+function encodeWrapper(contentVal) {
   if (!contentVal) {
     contentVal = getEditorContent()
   }
-  let arr = contentVal.split('</p><p>')
-  const newarr = arr.map((item) => {
-    item = item.replace(/(<p>|<\/p>|<br>|<\/br>)?/g, '')
-    item = imgReplaceToCode(item)
-    item = deleteRedundantSpan(item)
-    return item
-  })
-  const str = newarr.join('\n').replace(/&nbsp;/g, '\t').trim()
-  return str
-}
-
-/** 递归替换 img 标签为文本代码 */
-function imgReplaceToCode(item) {
-  if (!(item.includes(myData.base64Str) && item.includes('<img src='))) {
-    return item
-  }
-  const startIndex = item.indexOf('<img src=')
-  const endIndex = item.indexOf('>', startIndex + 1)
-  let str = item.substring(startIndex + 10, endIndex - 1)
-  let index = qqImg.indexOf(str)
-  if (index === -1) {
-    index = symbolImg.indexOf(str)
-    str = '<img src="' + str + '">'
-    item = item.replace(str, symbolCode[index])
-  } else {
-    str = '<img src="' + str + '">'
-    item = item.replace(str, qqCode[index])
-  }
-  return imgReplaceToCode(item)
-}
-
-/** 去除多余的自定义 blot 的 span 标签 */
-function deleteRedundantSpan(item) {
-  if (item.includes('<yhqblot data-blot="YhqInlineBlot" data-type=') && item.includes('<span contenteditable="false">')) {
-    item = item.replace('<span contenteditable="false">', '')
-    item = item.replace('</span>﻿</yhqblot>', '﻿</yhqblot>')
-    return deleteRedundantSpan(item)
-  } else {
-    return item
-  }
-}
-
-/** 解码：将文本代码转换为 HTML（如 [微笑] → img 标签） */
-function deCoding(item) {
-  if (item === undefined || item === null || item.length === 0) {
-    item = ''
-  }
-  item = item.split('\u000a')
-  for (let i = 0; i < item.length; i++) {
-    item[i] = '<p>' + item[i] + '</p>'
-    if (item[i] === '<p></p>') {
-      item[i] = '<p><br></p>'
-    }
-  }
-  let contentVal = item.join('')
-  contentVal = symbolCodeReplaceToImg(contentVal)
-  contentVal = qqCodeReplaceToImg(contentVal)
-  return contentVal
-}
-
-/** 符号表情替换成图片 */
-function symbolCodeReplaceToImg(contentVal) {
-  symbolCode.forEach((value, index) => {
-    const num = contentVal.indexOf(value)
-    if (num > -1) {
-      const regExp = new RegExp(value, 'g')
-      const src = symbolImg[index]
-      contentVal = contentVal.replace(regExp, `<img src="${src}">`)
-    }
-  })
-  return contentVal
-}
-
-/** QQ 表情替换成图片 */
-function qqCodeReplaceToImg(contentVal) {
-  if (!(contentVal.includes('[') && contentVal.includes(']'))) {
-    return contentVal
-  }
-  qqCode.forEach((value, index) => {
-    const num = contentVal.indexOf(value)
-    if (num > -1) {
-      const qqName = value.replace('[', '').replace(']', '')
-      const regExp = new RegExp(`\\[${qqName}\\]`, 'g')
-      const src = qqImg[index]
-      contentVal = contentVal.replace(regExp, `<img src="${src}">`)
-    }
-  })
-  return contentVal
+  return encoding(contentVal)
 }
 
 /** 注册自定义 Blot（YhqInlineBlot） */
@@ -282,23 +197,15 @@ function insertBlot(contentVal) {
   })
 }
 
-/** 把 content 里含有 YhqInlineBlot 的 yhqblot 标签替换成定义的 type 字段 */
-function blotContentReplace(contentVal) {
+/** 把 content 里含有 YhqInlineBlot 的 yhqblot 标签替换成定义的 type 字段
+ *  不传参数时自动从编辑器获取内容 */
+function blotReplaceWrapper(contentVal) {
   if (contentVal === undefined) {
-    contentVal = encoding(content.value)
+    contentVal = encodeWrapper(getEditorContent())
   }
-  let indexStart = contentVal.indexOf('<yhqblot data-blot="YhqInlineBlot" data-type=')
-  if (indexStart === -1) {
-    return contentVal
-  } else {
-    let indexEnd = contentVal.indexOf('﻿</yhqblot>', indexStart + 1)
-    let yhqInlineBlot = contentVal.substring(indexStart, indexEnd + 11)
-    let indexEnd_1 = contentVal.indexOf('" class=', indexStart + 1)
-    let str = contentVal.substring(indexStart + 46, indexEnd_1)
-    contentVal = contentVal.replace(yhqInlineBlot, str)
-    return blotContentReplace(contentVal)
-  }
+  return blotContentReplace(contentVal)
 }
+
 
 // ===================== Lifecycle =====================
 
@@ -400,10 +307,10 @@ watch(() => props.yhqContent, (newVal) => {
 
 // ===================== Expose =====================
 defineExpose({
-  encoding,
+  encoding: encodeWrapper,
   deCoding,
   insertBlot,
-  blotContentReplace,
+  blotContentReplace: blotReplaceWrapper,
   getEditor,
   getEditorContent,
   addFace
